@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Un jardincito para ti</title>
+<meta name="claude:search" content="Un jardín de noche en negro y azul, con luna, flores y un gatito naranja dormido. Al tocar cada flor se abre y muestra una frase cariñosa; cuando todas están abiertas, el gatito despierta y entrega un mensaje final. Al cierre brota una flor rosada que se queda cerrada hasta que llegue su momento. Suena una cajita de música y a veces pasa una estrella fugaz. Tarjeta interactiva, detalle romántico, regalo digital.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;position:relative;color:#f2f7ff;font:17px/1.5 "Playpen Sans","Comic Sans MS",cursive;
+ background:linear-gradient(#04060e 0,#081334 38%,#15378a 78%,#2358b8 100%)}
+#say{position:absolute;inset:0 0 auto;padding:clamp(22px,6vh,64px) 24px 0;text-align:center;pointer-events:none;z-index:2}
+h1{margin:0 auto;max-width:17em;font-size:clamp(27px,7.2vmin,42px);line-height:1.22;font-weight:600;text-wrap:balance}
+#hint{margin:12px auto 0;max-width:24em;color:#b9d6ff;text-wrap:balance}
+#more{margin:14px auto 0;color:#ffc4d8}
+#mus{position:absolute;right:14px;bottom:14px;z-index:3;width:46px;height:46px;border:0;border-radius:50%;background:#0b1f52;color:#cfe4ff;cursor:pointer;padding:0}
+#mus[hidden]{display:none}#mus svg{position:static;width:24px;height:24px;display:block;margin:auto}#mus .off{display:none}#mus[aria-pressed=false] .off{display:inline}
+#mus:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#fug{visibility:hidden}#fug.fly{visibility:visible;animation:fly 7s linear both}
+@keyframes fly{0%{transform:translate(-90px,175px);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translate(500px,262px);opacity:0}}
+#fug .brillo{animation:ha .9s ease-in-out infinite alternate}#fug.ya text{display:none}
+#sec{display:none}#sec.show{display:inline}#sec .grow{animation:gr 1.6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes gr{from{transform:scale(0)}to{transform:scale(1)}}
+#sec.no .wig{animation:wi .5s}
+@keyframes wi{25%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
+.in{animation:in .7s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tap{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.tap:focus-visible .ring{stroke:#fff}
+.star{animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.15}}
+.pet{opacity:0;transform:rotate(var(--r)) scale(.12);transition:transform 1s cubic-bezier(.2,1.5,.4,1),opacity .2s}
+.open .pet{opacity:1;transform:rotate(var(--r)) scale(1)}
+.bud{transition:opacity .4s}.open .bud{opacity:0}
+.core{transform:scale(0);transition:transform .6s .25s}.open .core{transform:scale(1)}
+.halo{animation:ha 2.2s ease-in-out infinite alternate}.open .halo{animation:none;opacity:.14}
+@keyframes ha{from{opacity:.08}to{opacity:.34}}
+.sway{animation:sw 5s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+.tail{animation:ta 3s ease-in-out infinite alternate}
+@keyframes ta{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}
+.z{animation:z 3.6s linear infinite;opacity:0}
+@keyframes z{20%{opacity:.9}100%{opacity:0;transform:translate(14px,-34px)}}
+.awake .z,.awake .shut,.eyes{display:none}.awake .eyes{display:inline}
+.call{opacity:0}.awake .call{animation:ha 1s ease-in-out infinite alternate}
+.done .call{animation:none;opacity:0}
+.heart{animation:up 5s ease-out both}
+@keyframes up{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),-420px) scale(2.6)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.z{opacity:.9}.halo,.awake .call{opacity:.28}#fug{display:none}}
+</style>
+</head>
+<body>
+<div id="say" aria-live="polite"><h1>Para Mi Yakesita</h1><p id="hint">Toca las flores. Cada una guarda algo que me gusta de ti.</p><p id="more"></p></div>
+<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMax meet" id="scene">
+ <defs>
+  <radialGradient id="glow"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#a9cdfb"/></linearGradient>
+  <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143a86"/><stop offset="1" stop-color="#081a44"/></linearGradient>
+  <linearGradient id="cola"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <path id="h" d="M0 6C-9-1-8-9-3.500-9-1.500-9 0-7 0-6 0-7 1.500-9 3.500-9 8-9 9-1 0 6Z"/>
+ </defs>
+ <g id="stars"></g>
+ <circle cx="200" cy="375" r="190" fill="url(#glow)"/>
+ <circle cx="200" cy="375" r="98" fill="url(#moon)"/>
+ <g fill="#8fb9ef" opacity=".45"><circle cx="160" cy="345" r="15"/><circle cx="246" cy="402" r="20"/><circle cx="228" cy="318" r="8"/><circle cx="176" cy="428" r="10"/></g>
+ <g id="fug" class="tap"><circle r="44" fill="transparent"/><circle class="brillo" r="30" fill="#cfe6ff"/><path d="M0-3.500-95-15 0 3.500Z" fill="url(#cola)"/><path d="M0-17 4.500-4.500 17 0 4.500 4.500 0 17-4.500 4.500-17 0-4.500-4.500Z" fill="#fff"/><text y="38" text-anchor="middle" font-size="16" fill="#fff">¡tócame!</text></g>
+ <path d="M-2000 560C-900 470-300 530-60 520 80 512 130 545 240 528 360 508 460 530 700 515 1200 490 1700 540 2400 520V900H-2000Z" fill="#2257b5"/>
+ <path d="M-2000 590C-800 540-200 585 60 572 180 566 280 585 420 570 700 548 1400 600 2400 560V900H-2000Z" fill="url(#front)"/>
+ <g id="garden"></g>
+ <g id="grass"></g>
+ <g id="cat" class="tap" role="button" tabindex="0" aria-label="Gatito" transform="translate(200 640)">
+  <circle class="call" cy="-22" r="92" fill="url(#glow)"/>
+  <ellipse cy="31" rx="84" ry="9" fill="#050d26" opacity=".7"/>
+  <g class="tail"><path d="M48 22C92 26 104-6 88-28" fill="none" stroke="#ffd2a0" stroke-width="17" stroke-linecap="round"/><path d="M48 24C92 28 103-4 88-26" fill="none" stroke="#dd8540" stroke-width="14" stroke-linecap="round"/><path d="M60 24C92 26 103-4 89-22" fill="none" stroke="#b9602a" stroke-width="14" stroke-dasharray="5 9"/></g>
+  <g fill="#ffd2a0" transform="translate(0 -2.500)"><path d="M-66 30C-72-14-34-34 0-34S72-14 66 30Z"/><path d="M-36-38-34-82-10-65Q0-67 10-65L34-82 36-38Q37-12 0-12T-36-38Z" stroke="#ffd2a0" stroke-width="5" stroke-linejoin="round"/></g>
+  <path d="M-66 32C-72-12-34-32 0-32S72-12 66 32Z" fill="#dd8540"/>
+  <path d="M-63 8q12-3 20 4M-67 19q13-3 22 4M63 8q-12-3-20 4M67 19q-13-3-22 4M-52-6q10-1 16 5M52-6q-10-1-16 5" fill="none" stroke="#b9602a" stroke-width="4.500" stroke-linecap="round"/>
+  <path d="M-25-16Q0-2 25-16 33 14 22 32H-22Q-33 14-25-16Z" fill="#fff4e8"/>
+  <path d="M-36-38-34-82-10-65Q0-67 10-65L34-82 36-38Q37-10 0-10T-36-38Z" fill="#e6904a" stroke="#e6904a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M-30-61-30-74-19-66ZM30-61 30-74 19-66Z" fill="#f7b5a6"/>
+  <path d="M0-64v10M-9-63l2 9M9-63l-2 9M-36-36l9 2M-35-28l8 0M36-36l-9 2M35-28l-8 0" fill="none" stroke="#b9602a" stroke-width="3.400" stroke-linecap="round"/>
+  <path d="M0-49C5-41 8-37 17-32 26-25 18-11 0-11S-26-25-17-32C-8-37-5-41 0-49Z" fill="#fff4e8"/>
+  <g class="shut" fill="none" stroke="#5c2c12" stroke-width="2.800" stroke-linecap="round"><path d="M-26-41q7 7 14 0M12-41q7 7 14 0"/></g>
+  <g class="eyes"><circle cx="-18" cy="-42" r="9.500" fill="#1c110d"/><circle cx="18" cy="-42" r="9.500" fill="#1c110d"/><circle cx="-15" cy="-46" r="3.200" fill="#fff"/><circle cx="21" cy="-46" r="3.200" fill="#fff"/><circle cx="-21" cy="-38" r="1.500" fill="#fff"/><circle cx="15" cy="-38" r="1.500" fill="#fff"/></g>
+  <path d="M-4-31H4L0-27Z" fill="#ee8a86" stroke="#ee8a86" stroke-width="1.500" stroke-linejoin="round"/>
+  <path d="M0-27q-1 6-7 4M0-27q1 6 7 4" fill="none" stroke="#8a4a2c" stroke-width="1.600" stroke-linecap="round"/>
+  <path d="M-27-27l-21-3M-27-22l-20 4M27-27l21-3M27-22l20 4" fill="none" stroke="#fff4e8" stroke-width="1.400" stroke-linecap="round"/>
+  <path d="M-24 32q0-13 11-13t11 13M2 32q0-13 11-13t11 13" fill="#fff" stroke="#e9c9ac" stroke-width="1.500"/>
+  <g fill="#d8e9ff" font-size="17"><text class="z" x="42" y="-66">z</text><text class="z" x="50" y="-76" style="animation-delay:1.200s">z</text><text class="z" x="58" y="-86" style="animation-delay:2.400s">z</text></g>
+ </g>
+ <g id="sec" class="tap" role="button" tabindex="0" aria-label="Una florecita nueva, cerrada" transform="translate(62 668)"><g class="grow"><g class="wig">
+  <path d="M0 0Q-5-26 0-50" fill="none" stroke="#0b1f52" stroke-width="5" stroke-linecap="round"/><path d="M-2-18q-22-3-26-20q22 0 26 20ZM-1-12q20-4 25-20q-21 1-25 20Z" fill="#2a62c4"/>
+  <g transform="translate(0 -62)"><circle class="halo" r="40" fill="#ffc4d8"/><circle class="ring" r="40" fill="transparent" stroke="transparent" stroke-width="2"/><path d="M0 16C-17 8-13-14 0-25 13-14 17 8 0 16Z" fill="#ff8fb4"/><path d="M0 16C-7 6-5-12 0-25 5-12 7 6 0 16Z" fill="#ffd3e1"/><path d="M-13 5Q0 25 13 5 8 22 0 22T-13 5Z" fill="#2a62c4"/></g>
+ </g></g></g>
+ <g id="hearts" pointer-events="none"></g>
+</svg>
+<button id="mus" hidden aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="off" d="M3 3l18 18"/></svg></button>
+<script>
+{
+const $=i=>document.getElementById(i);
+// Frases: una por flor. x,y = cabeza de la flor; b = base del tallo.
+const flowers=[
+ {t:'Escuchar tu voz',x:52,y:470,b:72,c:['#5aa2ff','#a9d4ff'],n:8,s:1},
+ {t:'Hablar contigo de cualquier cosa',x:122,y:388,b:118,c:['#e6f1ff','#9cc4fa'],n:12,s:.95},
+ {t:'Jugar juntos, aunque nos maten jiji',x:204,y:322,b:198,c:['#2f6fe0','#78b5ff'],n:8,s:1.15},
+ {t:'Cómo te ríes',x:284,y:402,b:284,c:['#b9c4ff','#7c8ef5'],n:12,s:.95},
+ {t:'Que me digas “zerito”',x:350,y:478,b:330,c:['#7cc6ff','#dff1ff'],n:8,s:1}];
+const end=['Me gusta todo de ti, Mi Yakesita','Gracias por llegar a mi vida 🩵'];
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+$('stars').innerHTML=Array.from({length:150},()=>`<circle class="${rnd()<.3?'star':''}" cx="${(rnd()*1700-650).toFixed()}" cy="${(rnd()*760-360).toFixed()}" r="${(.5+rnd()*1.3).toFixed(1)}" fill="#dcebff" opacity="${(.35+rnd()*.6).toFixed(2)}" style="animation-delay:-${(rnd()*4).toFixed(1)}s"/>`).join('');
+
+const petal=(n,l,w,fill,off=0)=>Array.from({length:n},(_,k)=>`<path class="pet" style="--r:${k*360/n+off}deg;transition-delay:${k*35}ms" d="M0 0C${-w} ${-l*.35} ${-w} ${-l} 0 ${-l}C${w} ${-l} ${w} ${-l*.35} 0 0Z" fill="${fill}"/>`).join('');
+$('garden').innerHTML=flowers.map((f,i)=>{
+ const my=(f.y+590)/2,dx=f.b-f.x,h=590-f.y;
+ return `<g transform="translate(${f.b} 592)"><g class="sway" style="animation-delay:-${i*1.3}s"><g transform="translate(${-dx} ${-h-2})">
+ <path d="M0 0C${dx*.2} ${h*.4} ${dx} ${h*.5} ${dx} ${h}" fill="none" stroke="#0b1f52" stroke-width="5" stroke-linecap="round"/>
+ <path d="M${dx*.8} ${h*.62}q-30-6-34-30q28 2 34 30ZM${dx*.92} ${h*.74}q28-4 34-26q-28 0-34 26Z" fill="#0f2c70"/>
+ <g class="tap" data-i="${i}" role="button" tabindex="0" aria-label="Flor ${i+1}">
+  <circle class="halo" r="46" fill="#bfe0ff"/><circle class="ring" r="44" fill="transparent" stroke="transparent" stroke-width="2"/>
+  <g transform="scale(${f.s})">
+   <g class="bud"><path d="M0 16C-17 8-13-14 0-25 13-14 17 8 0 16Z" fill="${f.c[0]}"/><path d="M0 16C-7 6-5-12 0-25 5-12 7 6 0 16Z" fill="${f.c[1]}"/><path d="M-13 5Q0 25 13 5 8 22 0 22T-13 5Z" fill="#0f2c70"/></g>
+   ${petal(f.n,39,f.n>8?9:16,f.c[0])}${petal(f.n>8?8:6,25,f.n>8?7:10,f.c[1],18)}
+   <g class="core"><circle r="8.500" fill="#ffe2a8"/><circle cx="1.500" cy="1.500" r="5" fill="#f6c274"/></g>
+  </g></g></g></g></g>`}).join('');
+
+$('grass').innerHTML=Array.from({length:150},()=>{const x=rnd()*1900-750,y=605+rnd()*90,h=9+rnd()*15,l=rnd()*10-5;return `<path d="M${x.toFixed()} ${y.toFixed()}q${l.toFixed(1)} ${(-h*.5).toFixed(1)} ${(l*1.6).toFixed(1)} ${(-h).toFixed(1)}" stroke="#2a62c4" stroke-width="1.800" fill="none" stroke-linecap="round" opacity=".7"/>`}).join('');
+
+// Cajita de música: melodía original. 8 compases de 6 tiempos; 0 = silencio.
+const mel=[79,0,74,76,0,71, 74,0,0,67,71,0, 76,0,72,74,0,79, 78,0,74,0,69,0, 71,74,0,79,0,83, 81,0,78,0,74,0, 76,0,79,0,72,76, 74,0,0,0,0,0],
+ bas=[[55,62],[52,59],[48,55],[50,57],[55,62],[50,57],[48,55],[55,62]];
+const mus=$('mus');let ac,vol,paso=0,prox=0,on=true;
+function nota(m,t,v){for(const [k,g] of[[1,1],[3,.22],[5.4,.07]]){const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=440*2**((m-69)/12)*k;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v*g,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+2.2/k+.2);o.connect(a).connect(vol);o.start(t);o.stop(t+2.6)}}
+function tocar(){if(!on||ac.state!=='running')return;if(prox<ac.currentTime)prox=ac.currentTime+.1;
+ while(prox<ac.currentTime+.6){const i=paso%mel.length,b=bas[i/6|0];if(mel[i])nota(mel[i],prox,.15);if(i%6===0)nota(b[0],prox,.12);if(i%6===3)nota(b[1],prox,.08);paso++;prox+=.4}}
+function musica(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();vol=ac.createGain();vol.gain.value=.7;vol.connect(ac.destination);ac.resume().catch(()=>{});mus.hidden=false;setInterval(tocar,200)}catch(e){}}
+function sonar(v){on=v;mus.setAttribute('aria-pressed',v);if(ac)(v?ac.resume():ac.suspend()).catch(()=>{})}
+mus.addEventListener('click',()=>sonar(!on));
+document.addEventListener('visibilitychange',()=>{if(ac&&on)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
+
+const open=new Set(),h1=document.querySelector('h1'),hint=$('hint'),cat=$('cat'),sec=$('sec'),more=$('more');let timer;
+function say(a,b){more.textContent='';h1.textContent=a;hint.textContent=b;for(const e of[h1,hint]){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
+const left=()=>flowers.length-open.size;
+const faltan=()=>left()===1?'Te falta una florecita':`Te faltan ${left()} florecitas`;
+function bloom(g){musica();const i=+g.dataset.i;open.add(i);g.classList.add('open');g.setAttribute('aria-label',flowers[i].t);
+ clearTimeout(timer);
+ if(!left())cat.classList.add('awake');
+ say(flowers[i].t,left()?faltan():cat.classList.contains('done')?'':'El gatito despertó, tócalo. Tiene algo para ti.')}
+function pet(){
+ clearTimeout(timer);
+ if(left()){say('Shhh, está mimido',faltan()+' para despertarlo');return}
+ cat.classList.add('done');say(...end);
+ timer=setTimeout(()=>{sec.classList.add('show');more.textContent='Mira, salió otra florecita';more.className='in'},4500);
+ $('hearts').innerHTML=Array.from({length:18},(_,k)=>`<g transform="translate(${150+rnd()*100} ${575+rnd()*20})"><use href="#h" class="heart" style="--x:${(rnd()*300-150).toFixed()}px;animation-delay:${k*.16}s" fill="${['#8fd0ff','#5aa2ff','#e6f1ff'][k%3]}" opacity="0"/></g>`).join('')}
+function secret(){clearTimeout(timer);sec.classList.remove('no');void sec.getBoundingClientRect();sec.classList.add('no');
+ say('Esta florecita todavía no se abre','Se abrirá cuando llegue su momento. Me la cuidas mientras tanto, siipi? 🩵')}
+// Estrella fugaz: pasa de vez en cuando desde la segunda flor.
+const fug=$('fug'),espera=()=>cat.classList.contains('done')&&!sec.classList.contains('show');
+setInterval(()=>{if(open.size>1&&!espera()&&!document.hidden){fug.classList.remove('fly');void fug.getBoundingClientRect();fug.classList.add('fly')}},13000);
+function deseo(){if(espera()||h1.textContent==='Pide un deseo')return;const a=h1.textContent,b=hint.textContent,c=[...more.childNodes];
+ fug.classList.add('ya');say('Pide un deseo','Yo ya pedí el mío 🩵');setTimeout(()=>{if(h1.textContent==='Pide un deseo'){say(a,b);more.replaceChildren(...c)}},4500)}
+const act=e=>{const g=e.target.closest('.tap');if(!g)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}g===cat?pet():g===sec?secret():g===fug?deseo():bloom(g)};
+$('scene').addEventListener('click',act);$('scene').addEventListener('keydown',act);
+}
+</script>
+</body>
+</html>
